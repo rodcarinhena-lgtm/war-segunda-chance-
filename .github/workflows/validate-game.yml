@@ -1,0 +1,40 @@
+name: Validate War Segunda Chance
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [revisao-correcoes-campanha-arena]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>', html, re.I)
+          assert scripts, 'Nenhum script encontrado'
+          open('/tmp/game.js', 'w', encoding='utf-8').write(scripts[-1])
+          PY
+          node --check /tmp/game.js
+      - name: Check duplicate HTML IDs
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from collections import Counter
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.ids=[]
+              def handle_starttag(self, tag, attrs):
+                  for k,v in attrs:
+                      if k == 'id' and v: self.ids.append(v)
+          p=Check(); p.feed(open('index.html', encoding='utf-8').read())
+          dup=[k for k,v in Counter(p.ids).items() if v>1]
+          assert not dup, f'IDs duplicados: {dup}'
+          print(f'OK: {len(p.ids)} IDs únicos')
+          PY
