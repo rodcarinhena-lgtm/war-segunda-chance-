@@ -1,0 +1,8 @@
+CONTRATO SIMPLIFICADO DE LICENCIAMENTO DE CÓDIGO-FONTE (MODELO BASE)
+
+1. OBJETO: Fornecimento do código-fonte completo do jogo "War: Segunda Chance" (HTML5/CSS3/JS).
+2. MODALIDADE (marcar a opção acordada entre as partes):
+   [ ] LICENÇA COMERCIAL NÃO EXCLUSIVA: Autoriza o Comprador a modificar, fazer reskin, publicar e monetizar o jogo em seus canais. O Autor mantém a titularidade para licenciar a base a terceiros.
+   [ ] CESSÃO EXCLUSIVA (BUYOUT): Transfere ao Comprador a titularidade exclusiva do código-fonte e derivados desta versão, mediante pagamento integral acordado.
+3. GARANTIA TÉCNICA: O código é entregue funcional, livre de dependências externas ocultas e acompanhado de guia de customização.
+4. PROIBIÇÃO DE REDISTRIBUIÇÃO COMO TEMPLATE (na licença não exclusiva): O Comprador não poderá revender o código-fonte bruto em marketplaces de templates sem autorização expressa do Autor.
