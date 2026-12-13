@@ -88,6 +88,8 @@ if (!configured) {
   });
   onAuthStateChanged(auth, user => {
     activeUser = user;
+    const resumeButton = document.getElementById("resume");
+    if (resumeButton) resumeButton.classList.toggle("hidden", !user && !localStorage.getItem("warSave"));
     logoutBtn.classList.toggle("hidden", !user);
     registerBtn.classList.toggle("hidden", !!user);
     loginBtn.classList.toggle("hidden", !!user);
