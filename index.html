@@ -810,6 +810,35 @@
 
   <script>
     const STORAGE_KEY = 'war_segunda_chance_save_v1';
+    const GAME_CONFIG = Object.freeze({
+      startingSupplyBase: 110,
+      startingPoliticalBase: 60,
+      registeredBonusSupply: 50,
+      baseActionCost: 18
+    });
+
+    // Áudio opcional: falhas ou bloqueios do navegador não interrompem a partida.
+    let audioContext = null;
+    function playSfx(kind) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        audioContext = audioContext || new AudioCtx();
+        if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+        const presets = { click: [520, 0.045], attack: [180, 0.12], victory: [740, 0.22] };
+        const [frequency, duration] = presets[kind] || presets.click;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.045, audioContext.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + duration);
+      } catch (_) { /* áudio não essencial */ }
+    }
 
     const powers = [
       {
@@ -969,6 +998,7 @@
       round: 1,
       maxRounds: 8,
       matchFinished: false,
+      lastTurnEvaluated: false,
       supply: GAME_CONFIG.startingSupplyBase,
       political: GAME_CONFIG.startingPoliticalBase,
       navalBlocked: 0,
@@ -1085,6 +1115,7 @@
       state.political = GAME_CONFIG.startingPoliticalBase + (state.isRegistered ? 15 : 0);
       state.round = 1;
       state.matchFinished = false;
+      state.lastTurnEvaluated = false;
       state.navalBlocked = 0;
       state.airLosses = 0;
 
@@ -1360,6 +1391,7 @@
       }
 
       if (state.round >= state.maxRounds) {
+        state.lastTurnEvaluated = true;
         render();
         return;
       }
