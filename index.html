@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>War: Segunda Chance — Campanha Histórica & Arena 3x3 (Aliados vs. Eixo)</title>
+  <title>War: Segunda Chance — Campanha Histórica & Arena 3x3 contra IA (Aliados vs. Eixo)</title>
   <!--
     ==========================================================================
     WAR: SEGUNDA CHANCE — EDIÇÃO CAMPANHA HISTÓRICA & ARENA MULTIPLAYER 3x3
@@ -647,8 +647,8 @@
                 <span>Batalhas fiéis "elas por elas": Dunquerque, Stalingrado, Normandia (Dia D) e Ardenas.</span>
               </div>
               <div class="mode-card" id="cardArena3x3" onclick="selectGameMode('arena3x3')">
-                <strong style="color:#38bdf8;">ARENA 3x3 (ALIADOS VS. EIXO)</strong>
-                <span>3 Aliados vs. 3 do Eixo em 4 arenas táticas (Europa, Pacífico, África/Mediterrâneo ou Berlim).</span>
+                <strong style="color:#38bdf8;">ARENA 3x3 • IA LOCAL</strong>
+                <span>Modo local contra comandantes controlados pela IA. Não é multiplayer online; as 4 arenas estão disponíveis para jogar neste dispositivo.</span>
               </div>
             </div>
           </div>
@@ -666,23 +666,23 @@
 
           <div class="form-row-2">
             <div>
-              <label for="regEmail">E-mail Militar (Opcional • Salva Vitórias)</label>
+              <label for="regEmail">E-mail (opcional • identificação do perfil neste dispositivo)</label>
               <input id="regEmail" type="email" placeholder="comandante@arena.com" />
             </div>
             <div>
-              <label for="roomInput">Código da Sala</label>
-              <input id="roomInput" type="text" value="CAMPANHA-HISTORICA-01" />
+              <label for="roomInput">Identificador da partida local</label>
+              <input id="roomInput" type="text" value="CAMPANHA-HISTORICA-01" maxlength="32" />
             </div>
           </div>
 
           <div class="incentive-strip">
-            ★ ENTRE COMO COMANDANTE REGISTRADO PARA GANHAR +50 RECURSOS INICIAIS &amp; SALVAR SUA PATENTE ★
+            ★ PERFIL LOCAL: +50 RECURSOS INICIAIS E VITÓRIAS SALVAS NESTE DISPOSITIVO ★
           </div>
 
           <div class="step-actions-row">
             <button type="button" class="btn-guest" onclick="goEnlistStep(1)">◀ Voltar</button>
             <button type="button" class="btn-guest" onclick="enterWarRoom(false)">Entrar Rápido (Visitante)</button>
-            <button type="button" class="btn-launch" onclick="enterWarRoom(true)">ASSUMIR COMANDO (+50 REC)</button>
+            <button type="button" class="btn-launch" onclick="enterWarRoom(true)">CRIAR PERFIL LOCAL (+50 REC)</button>
           </div>
         </div>
       </div>
@@ -805,7 +805,7 @@
 
   <footer>
     <span>© 2026 War: Segunda Chance — Todos os direitos reservados ao Criador. Proibida a republicação sem autorização.</span>
-    <span>Campanha Histórica "Elas por Elas" & Arena Competitiva 3x3 • Habilidades Permanentes</span>
+    <span>Campanha Histórica "Elas por Elas" & Arena local contra IA • Habilidades Permanentes</span>
   </footer>
 
   <script>
@@ -990,7 +990,7 @@
     const state = {
       commander: 'Comandante',
       email: '',
-      isRegistered: false,
+      hasLocalProfile: false,
       wins: 0,
       mode: 'campaign',
       selectedCountry: 'Inglaterra',
@@ -1098,36 +1098,39 @@
       state.scenarioIdx = 0;
       document.getElementById('cardCampaign').className = 'mode-card' + (mode === 'campaign' ? ' active-campaign' : '');
       document.getElementById('cardArena3x3').className = 'mode-card' + (mode === 'arena3x3' ? ' active-arena' : '');
-      document.getElementById('roomInput').value = mode === 'campaign' ? 'CAMPANHA-HISTORICA-01' : 'ARENA-3X3-ONLINE';
+      document.getElementById('roomInput').value = mode === 'campaign' ? 'CAMPANHA-HISTORICA-01' : 'ARENA-3X3-IA-LOCAL';
       renderEntryScreen();
     }
 
     function enterWarRoom(withRegistration) {
       const nameVal = document.getElementById('regCodename').value.trim();
       const emailVal = document.getElementById('regEmail').value.trim();
+      if (!nameVal) { alert('Informe um codinome para continuar.'); document.getElementById('regCodename').focus(); return; }
+      if (nameVal.length > 24) { alert('O codinome deve ter no máximo 24 caracteres.'); return; }
+      if (emailVal && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailVal)) { alert('Informe um e-mail válido ou deixe o campo vazio.'); document.getElementById('regEmail').focus(); return; }
       state.scenarioIdx = Number(document.getElementById('scenarioSelect').value) || 0;
       if (nameVal) state.commander = nameVal;
       state.email = emailVal;
-      state.isRegistered = withRegistration || Boolean(emailVal);
+      state.hasLocalProfile = Boolean(withRegistration);
 
       const pObj = powers.find(p => p.id === state.selectedCountry);
-      state.supply = GAME_CONFIG.startingSupplyBase + (state.isRegistered ? GAME_CONFIG.registeredBonusSupply : 0) + (pObj.bonusType === 'superResources' ? 60 : 0);
-      state.political = GAME_CONFIG.startingPoliticalBase + (state.isRegistered ? 15 : 0);
+      state.supply = GAME_CONFIG.startingSupplyBase + (state.hasLocalProfile ? GAME_CONFIG.registeredBonusSupply : 0) + (pObj.bonusType === 'superResources' ? 60 : 0);
+      state.political = GAME_CONFIG.startingPoliticalBase + (state.hasLocalProfile ? 15 : 0);
       state.round = 1;
       state.matchFinished = false;
       state.lastTurnEvaluated = false;
       state.navalBlocked = 0;
       state.airLosses = 0;
 
-      if (state.isRegistered) saveProfile();
+      if (state.hasLocalProfile) saveProfile();
 
       document.getElementById('endModal').style.display = 'none';
       document.getElementById('entryOverlay').style.display = 'none';
       loadCurrentScenario();
 
-      const regMsg = state.isRegistered
-        ? `Comandante ${state.commander} registrado (+50 Recursos & Patente salva)!`
-        : `Modo Visitante iniciado por ${state.commander}.`;
+      const regMsg = state.hasLocalProfile
+        ? `Perfil local de ${state.commander} salvo neste dispositivo (+50 Recursos). Não há conta online conectada.`
+        : `Modo visitante iniciado por ${state.commander}.`;
       log(`${regMsg} Nação: ${pObj.id} (${pObj.skillName} ativa em todas as épocas).`);
       render();
     }
@@ -1164,8 +1167,11 @@
       const box = document.getElementById('logBox');
       const div = document.createElement('div');
       div.className = 'log-entry';
-      div.innerHTML = `<strong>[Rodada ${state.round}]</strong> ${msg}`;
+      const stamp = document.createElement('strong');
+      stamp.textContent = `[Rodada ${state.round}] `;
+      div.append(stamp, document.createTextNode(String(msg)));
       box.prepend(div);
+      while (box.children.length > 80) box.lastElementChild.remove();
     }
 
     function render() {
@@ -1422,7 +1428,7 @@
         if (outcome.startsWith('VITÓRIA')) {
           playSfx('victory');
           state.wins += 1;
-          if (state.isRegistered) saveProfile();
+          if (state.hasLocalProfile) saveProfile();
         }
         const score = (myCount * 250) + (state.navalBlocked * 30) + (state.supply * 2) - (state.airLosses * 40);
         document.getElementById('endTitle').textContent = outcome;
@@ -1445,8 +1451,8 @@
       state.matchFinished = false;
       state.navalBlocked = 0;
       state.airLosses = 0;
-      state.supply = GAME_CONFIG.startingSupplyBase + (state.isRegistered ? GAME_CONFIG.registeredBonusSupply : 0) + (pObj.bonusType === 'superResources' ? 60 : 0);
-      state.political = GAME_CONFIG.startingPoliticalBase + (state.isRegistered ? 15 : 0);
+      state.supply = GAME_CONFIG.startingSupplyBase + (state.hasLocalProfile ? GAME_CONFIG.registeredBonusSupply : 0) + (pObj.bonusType === 'superResources' ? 60 : 0);
+      state.political = GAME_CONFIG.startingPoliticalBase + (state.hasLocalProfile ? 15 : 0);
       loadCurrentScenario();
       document.getElementById('endModal').style.display = 'none';
       log(`Batalha reiniciada! Habilidade ${pObj.skillName} ativa em todas as épocas.`);
@@ -1492,8 +1498,7 @@
       if (overlay) overlay.style.display = 'flex';
       const endM = clone.querySelector('#endModal');
       if (endM) endM.style.display = 'none';
-      const blob = new Blob(['<!DOCTYPE html>
-' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+      const blob = new Blob(['<!DOCTYPE html>\\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'index.html';
