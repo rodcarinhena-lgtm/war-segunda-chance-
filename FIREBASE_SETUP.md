@@ -38,7 +38,7 @@ Confira o ID do projeto nas configurações antes de continuar.
 ## 5. Publicar as regras de segurança
 No Firestore, abra a aba **Regras**. Substitua o conteúdo pelo arquivo `firestore.rules` desta branch e clique em **Publicar**.
 
-Essas regras permitem que cada pessoa autenticada acesse somente o próprio documento em `users/{uid}`. Todo o restante fica bloqueado até ser definido explicitamente.
+Essas regras permitem que cada pessoa autenticada acesse somente o próprio perfil em `users/{uid}` e sua campanha em `users/{uid}/games/{gameId}`. Todo o restante fica bloqueado.
 
 ## 6. Enviar a configuração pública do app Web
 Depois de registrar o app, envie somente os cinco campos listados na etapa 2. Eles são a configuração pública do SDK Web. Não envie:
@@ -48,7 +48,7 @@ Depois de registrar o app, envie somente os cinco campos listados na etapa 2. El
 - JSON de service account;
 - tokens de acesso.
 
-Com os cinco campos, a configuração de frontend poderá ser preenchida no código. **Isso ainda não ativa a integração sozinho:** o código precisa implementar os fluxos de cadastro/login, persistência e testes de segurança antes da publicação.
+Com os cinco campos, preencha o arquivo `firebase-config.js` na raiz do projeto (não o arquivo de exemplo). O código já contém a estrutura de cadastro, login, recuperação de senha e gravação/leitura da campanha em `users/{uid}/games/current`. A integração só funcionará depois de preencher os dados reais, ativar E-mail/senha e publicar as regras.
 
 ## 7. O que será validado antes de publicar
 - Cadastro com e-mail e senha.
@@ -59,7 +59,7 @@ Com os cinco campos, a configuração de frontend poderá ser preenchida no cód
 - Testes em computador e celular.
 
 ## Situação atual do jogo
-A versão atual é um protótipo jogável solo. O perfil e a partida são salvos localmente no navegador. Não há ainda autenticação Firebase, sincronização em nuvem ou multiplayer online. Não considere essas funções prontas até serem implementadas e testadas.
+A versão atual é um protótipo jogável solo. O perfil e a partida são salvos localmente no navegador. A estrutura de autenticação e sincronização Firebase foi adicionada ao código, mas depende dos dados reais do app Web e da ativação dos serviços no Console. Não considere a integração validada até executar os testes reais. Não há multiplayer online.
 
 ## Links úteis
 - Console: https://console.firebase.google.com/project/war-segunda-chance/overview
