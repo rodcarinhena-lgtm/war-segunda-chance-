@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Perfil: cada pessoa acessa somente o próprio documento.
+    match /users/{userId} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == userId;
+
+      // Campanha atual: somente o dono da conta pode ler ou gravar.
+      match /games/{gameId} {
+        allow read, create, update, delete: if request.auth != null
+          && request.auth.uid == userId;
+      }
+    }
+
+    // Qualquer caminho não autorizado acima permanece bloqueado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
