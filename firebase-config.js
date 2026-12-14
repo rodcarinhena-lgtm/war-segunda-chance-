@@ -1,11 +1,10 @@
-// Configuração pública do app Web Firebase.
-// Preencha os valores depois de registrar "War Segunda Chance Web"
-// no projeto existente war-segunda-chance.
+// Configuração pública do app Web Firebase: War Segunda Chance Web.
 export const firebaseConfig = {
-  apiKey: "COLE_A_API_KEY_DO_APP_WEB",
+  apiKey: "AIzaSyBwWCN-BzSO3QRZSRzheXwoKjIQ6lsMzYg",
   authDomain: "war-segunda-chance.firebaseapp.com",
   projectId: "war-segunda-chance",
   storageBucket: "war-segunda-chance.firebasestorage.app",
-  messagingSenderId: "COLE_O_SENDER_ID",
-  appId: "COLE_O_APP_ID"
+  messagingSenderId: "479738218630",
+  appId: "1:479738218630:web:344a3cc57fd28c54826907",
+  measurementId: "G-NVVQSDWX8Z"
 };
